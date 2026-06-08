@@ -38,6 +38,35 @@ function generateFlightId() {
   return 'FL' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substr(2, 3).toUpperCase()
 }
 
+function getDateDaysAgo(dateStr, daysAgo) {
+  const date = new Date(dateStr)
+  date.setDate(date.getDate() - daysAgo)
+  const year = date.getFullYear()
+  const month = (date.getMonth() + 1).toString().padStart(2, '0')
+  const day = date.getDate().toString().padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function formatDateShort(dateStr) {
+  const date = new Date(dateStr)
+  return `${date.getMonth() + 1}/${date.getDate()}`
+}
+
+export function generatePriceTrend(basePrice, dateStr) {
+  const trend = []
+  for (let i = 6; i >= 0; i--) {
+    const dayDate = getDateDaysAgo(dateStr, i)
+    const variance = Math.floor((Math.random() - 0.3) * basePrice * 0.4)
+    const price = Math.max(200, basePrice + variance)
+    trend.push({
+      date: dayDate,
+      dateLabel: formatDateShort(dayDate),
+      price: Math.round(price)
+    })
+  }
+  return trend
+}
+
 export function generateFlights(fromCity, toCity, date, count = 50) {
   const flights = []
   const fromAirport = airports.find(a => a.city === fromCity) || airports[0]
@@ -86,7 +115,8 @@ export function generateFlights(fromCity, toCity, date, count = 50) {
       lowestPrice: prices[0].price,
       baggage: randomInt(20, 30) + 'kg',
       aircraft: ['波音737', '空客A320', '波音787', '空客A350'][randomInt(0, 3)],
-      onTimeRate: randomInt(80, 99) + '%'
+      onTimeRate: randomInt(80, 99) + '%',
+      priceTrend: generatePriceTrend(basePrice, date)
     })
   }
 

@@ -41,6 +41,9 @@
         </div>
       </div>
     </div>
+    <div class="card-trend">
+      <PriceTrendChart v-if="flight.priceTrend" :trend="flight.priceTrend" :currentPrice="currentLowestPrice" />
+    </div>
   </div>
 </template>
 
@@ -49,6 +52,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useFavoritesStore } from '../stores/favorites'
 import PriceCompareBar from './PriceCompareBar.vue'
+import PriceTrendChart from './PriceTrendChart.vue'
 
 const props = defineProps({ flight: Object })
 const router = useRouter()
@@ -56,6 +60,11 @@ const favoritesStore = useFavoritesStore()
 const selectedPlatform = ref(props.flight.prices[0]?.platform)
 
 const isFav = computed(() => favoritesStore.isFavorite(props.flight.id, 'flight'))
+
+const currentLowestPrice = computed(() => {
+  const selected = props.flight.prices.find(p => p.platform === selectedPlatform.value)
+  return selected?.price || props.flight.lowestPrice
+})
 
 function toggleFav() {
   favoritesStore.toggleFavorite({ ...props.flight, type: 'flight' })
@@ -143,8 +152,16 @@ function book() {
       justify-content: flex-end;
     }
   }
+  .card-trend {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed #f0f0f0;
+    display: flex;
+    justify-content: flex-end;
+  }
 }
 @media (max-width: 1100px) {
   .flight-card .card-main { grid-template-columns: 1fr; gap: 12px; }
+  .flight-card .card-trend { justify-content: center; }
 }
 </style>
